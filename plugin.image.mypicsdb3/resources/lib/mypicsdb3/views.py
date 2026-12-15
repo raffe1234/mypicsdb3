@@ -15,6 +15,7 @@ import xbmcgui  # type: ignore
 import xbmcplugin  # type: ignore
 
 from .album_view import save_current_album_view
+from .capture_date import FILE_MTIME_SOURCE
 from .attention import ATTENTION_PRESETS, attention_preset
 from .diagnostics import (
     collect_diagnostics,
@@ -1291,9 +1292,7 @@ class PluginUI:
             if not media_uri or media_uri in seen:
                 continue
             seen.add(media_uri)
-            date_text = str(
-                row.get("taken_at") or row.get("discovered_at") or ""
-            )
+            date_text = str(row.get("taken_at") or "")
             visible_label = str(
                 row.get("filename") or date_text or self.text(30031, "Picture")
             )
@@ -1310,8 +1309,9 @@ class PluginUI:
             info: Dict[str, Any] = {
                 "title": visible_label,
                 "picturepath": media_uri,
-                "date": date_text,
             }
+            if date_text:
+                info["date"] = date_text
             if row.get("width") and row.get("height"):
                 info["resolution"] = "%sx%s" % (row["width"], row["height"])
             # Kodi 20+ only accepts resolution/date through the public picture
@@ -1325,6 +1325,8 @@ class PluginUI:
                 pass
             item.setProperty("MyPicsDB3.MediaType", "picture")
             item.setProperty("MyPicsDB3.PictureId", str(row.get("id", "")))
+            item.setProperty("MyPicsDB3.TakenAt", date_text)
+            item.setProperty("MyPicsDB3.TakenSource", str(row.get("taken_source") or ""))
             item.setProperty("MyPicsDB3.Caption", str(row.get("caption") or ""))
             items.append((media_uri, item, False))
 
@@ -2316,6 +2318,15 @@ class PluginUI:
             self.kodi.log,
         )
 
+    def _capture_source_label(self, taken_at, taken_source):
+        if not taken_at:
+            return self.text(33125, "Unknown")
+        if taken_source == FILE_MTIME_SOURCE:
+            return self.text(33126, "File modification time (fallback)")
+        if taken_source:
+            return "%s: %s" % (self.text(33127, "Photographic metadata"), taken_source)
+        return self.text(33125, "Unknown")
+
     def _show_metadata_diagnostics(self, picture_id: int) -> None:
         # Always keep the indexed half of diagnostics available. A fresh parser
         # failure should not prevent the user from seeing what MyPicsDB3 already
@@ -2357,6 +2368,8 @@ class PluginUI:
             "%s: %s" % (self.text(32999, "File"), self._diagnostic_value(row.get("filename"))),
             "",
             self.text(33000, "Indexed values"),
+            "%s: %s" % (self.text(32921, "Capture date"), row.get("taken_at") or self.text(33125, "Unknown")),
+            "%s: %s" % (self.text(33128, "Capture date source"), self._capture_source_label(row.get("taken_at"), row.get("taken_source"))),
             "%s: %s" % (self.text(32926, "Caption"), self._diagnostic_value(row.get("caption"))),
             "%s: %s" % (self.text(32922, "Camera make"), self._diagnostic_value(row.get("camera_make"))),
             "%s: %s" % (self.text(32923, "Camera model"), self._diagnostic_value(row.get("camera_model"))),
@@ -2390,6 +2403,8 @@ class PluginUI:
             fresh_coordinates = format_coordinates(fresh_location)
             lines.extend(
                 [
+                    "%s: %s" % (self.text(32921, "Capture date"), getattr(fresh, "taken_at", None) or self.text(33125, "Unknown")),
+                    "%s: %s" % (self.text(33128, "Capture date source"), self._capture_source_label(getattr(fresh, "taken_at", None), getattr(fresh, "taken_source", None))),
                     "%s: %s" % (self.text(32926, "Caption"), self._diagnostic_value(getattr(fresh, "caption", None))),
                     "%s: %s" % (self.text(32922, "Camera make"), self._diagnostic_value(fresh.camera_make)),
                     "%s: %s" % (self.text(32923, "Camera model"), self._diagnostic_value(fresh.camera_model)),
@@ -2828,9 +2843,9 @@ class PluginUI:
         browse_params: Optional[Dict[str, str]] = None,
         slideshow_route: Optional[str] = None,
     ) -> Tuple[str, xbmcgui.ListItem, bool]:
-        date_text = str(row.get("taken_at") or row.get("discovered_at") or "")
-        label = row.get("filename") or date_text or self.text(30031, "Picture")
         media_type = str(row.get("media_type") or "picture")
+        date_text = str(row.get("taken_at") or (row.get("discovered_at") if media_type == "video" else None) or "")
+        label = row.get("filename") or date_text or self.text(30031, "Picture")
         media_uri = str(row.get("uri") or "")
         art_uri = self._media_art_uri(
             media_uri, row.get("thumb_uri"), media_type
@@ -2844,7 +2859,9 @@ class PluginUI:
             media_uri,
             publish_video_title=False,
         )
-        info: Dict[str, Any] = {"title": label, "picturepath": media_uri, "date": date_text}
+        info: Dict[str, Any] = {"title": label, "picturepath": media_uri}
+        if date_text:
+            info["date"] = date_text
         if row.get("width") and row.get("height"):
             info["resolution"] = "%sx%s" % (row["width"], row["height"])
         # Camera/caption values are exposed through MyPicsDB3 list-item
@@ -2866,6 +2883,7 @@ class PluginUI:
         item.setProperty("MyPicsDB3.WidgetPath", media_uri)
         item.setProperty("MyPicsDB3.PictureId", str(row.get("id", "")))
         item.setProperty("MyPicsDB3.TakenAt", date_text)
+        item.setProperty("MyPicsDB3.TakenSource", str(row.get("taken_source") or ""))
         item.setProperty("MyPicsDB3.Camera", " ".join(filter(None, [row.get("camera_make"), row.get("camera_model")])))
         item.setProperty("MyPicsDB3.Caption", str(row.get("caption") or ""))
         item.setProperty("MyPicsDB3.Folder", str(row.get("folder_name") or ""))

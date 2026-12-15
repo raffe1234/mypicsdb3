@@ -55,6 +55,7 @@ class Settings:
     batch_size: int = 100
     read_xmp: bool = True
     read_iptc: bool = True
+    use_file_mtime_fallback: bool = True
     store_gps: bool = False
     reverse_geocoding_enabled: bool = False
     reverse_geocoding_endpoint: str = "https://nominatim.openstreetmap.org"
@@ -105,6 +106,7 @@ def from_getter(getter: Callable[[str], Any], profile_path: str) -> Settings:
         getter("home_widget_limit"),
         getter("home_widget_limit_migrated_v2"),
     )
+    fallback = getter("use_file_mtime_fallback")
     return Settings(
         profile_path=profile_path,
         database_backend=backend,
@@ -129,6 +131,9 @@ def from_getter(getter: Callable[[str], Any], profile_path: str) -> Settings:
         batch_size=parse_int(getter("batch_size"), 100, 10, 2000),
         read_xmp=parse_bool(getter("read_xmp"), True),
         read_iptc=parse_bool(getter("read_iptc"), True),
+        use_file_mtime_fallback=parse_bool(
+            None if fallback == "" else fallback, True
+        ),
         store_gps=parse_bool(getter("store_gps"), False),
         reverse_geocoding_enabled=parse_bool(getter("reverse_geocoding_enabled"), False),
         reverse_geocoding_endpoint=str(

@@ -422,10 +422,14 @@ def _normalise_date(value: Any) -> Optional[str]:
             continue
     match = re.search(r"(19|20)\d{2}[-:]\d{2}[-:]\d{2}(?:[ T]\d{2}:\d{2}:\d{2})?", text)
     if match:
-        candidate = match.group(0).replace(":", "-", 2).replace("T", " ")
+        candidate = match.group(0)
+        candidate = candidate[:10].replace(":", "-") + candidate[10:].replace("T", " ")
         if len(candidate) == 10:
             candidate += " 00:00:00"
-        return candidate
+        try:
+            return datetime.strptime(candidate, "%Y-%m-%d %H:%M:%S").strftime("%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            return None
     return None
 
 
@@ -974,6 +978,11 @@ def extract_metadata(
         tags = _fallback_exif_tags(prefix)
         exif_fallback_used = bool(tags)
         exif_fallback_tag_count = len(tags)
+
+    # An unreadable source is not an image without metadata. In particular,
+    # Kodi VFS may return an empty read for a file with a non-zero stat size.
+    if not prefix and not tags and (prefix_error or file_size > 0):
+        raise OSError("Could not read image metadata prefix")
 
     if diagnostics is not None:
         diagnostics["stage"] = "diagnostic-exif-fields"

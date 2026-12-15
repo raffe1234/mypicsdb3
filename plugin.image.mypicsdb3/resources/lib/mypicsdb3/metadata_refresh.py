@@ -18,7 +18,7 @@ from .geocoding import (
 from .metadata import extract_metadata
 from .metadata_mapping import MetadataMappingRule, metadata_index_signature
 from .models import MetadataResult
-from .utils import local_datetime_from_timestamp
+from .capture_date import resolve_capture_date
 
 
 REFRESH_LOCK_TTL_SECONDS = 1800
@@ -358,9 +358,7 @@ class MetadataRefresher:
             mapping_rules=self._mapping_overrides,
             diagnostics=source_details,
         )
-        if not metadata.taken_at:
-            metadata.taken_at = local_datetime_from_timestamp(file_stat.mtime)
-            metadata.taken_source = "File mtime fallback"
+        resolve_capture_date(metadata, file_stat.mtime, self.settings)
         enrichment = self._refresh_phase(
             picture_id,
             "location-cache-read",

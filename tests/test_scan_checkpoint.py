@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 from pathlib import Path
+from dataclasses import replace
+
+import pytest
 
 from mypicsdb3.config import Settings
 from mypicsdb3.db.catalog import Catalog
@@ -135,7 +138,8 @@ def test_cancelled_scan_resumes_at_next_unfinished_folder(tmp_path: Path) -> Non
     assert catalog.latest_scan()["status"] == "completed"
 
 
-def test_changed_scan_settings_discard_saved_checkpoint(tmp_path: Path) -> None:
+@pytest.mark.parametrize("change", ["extensions", "capture_policy"])
+def test_changed_scan_settings_discard_saved_checkpoint(tmp_path: Path, change) -> None:
     root = tmp_path / "photos"
     album_a = root / "A"
     album_b = root / "B"
@@ -161,6 +165,8 @@ def test_changed_scan_settings_discard_saved_checkpoint(tmp_path: Path) -> None:
         extensions=("jpg", "nef"),
         batch_size=10,
     )
+    if change == "capture_policy":
+        changed_settings = replace(settings, use_file_mtime_fallback=False)
     filesystem = TrackingFilesystem()
     result = Scanner(
         catalog,

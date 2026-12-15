@@ -80,3 +80,23 @@ def test_translate_ignores_noncallable_vfs_hook_and_uses_legacy_fallback(monkeyp
     )
 
     assert kodi.KodiContext.translate("special://profile") == "/translated/special://profile"
+
+
+def test_typed_capture_policy_false_wins_over_legacy_true():
+    class Typed(TypedSettings):
+        def getBool(self, setting_id):
+            if setting_id == "use_file_mtime_fallback":
+                return False
+            return super().getBool(setting_id)
+
+    class Addon(AddonWithTypedSettings):
+        def getSettings(self):
+            return Typed()
+
+        def getSetting(self, setting_id):
+            if setting_id == "use_file_mtime_fallback":
+                return "true"
+            return super().getSetting(setting_id)
+
+    assert context_for(Addon()).load_settings().use_file_mtime_fallback is False
+    assert context_for(LegacyAddon()).load_settings().use_file_mtime_fallback is True

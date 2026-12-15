@@ -629,3 +629,9 @@ def test_mysql_collection_music_playlist_roundtrip(tmp_path) -> None:
             "SELECT COUNT(*) AS total FROM collection_music_playlists",
         )["total"]
     assert total == 0
+
+
+def test_mysql_capture_date_policy(tmp_path):
+    from test_capture_date import exercise_catalog
+
+    exercise_catalog(mysql_settings(tmp_path), tmp_path / 'photos')

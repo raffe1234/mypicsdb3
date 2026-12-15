@@ -916,6 +916,11 @@
           <default>true</default>
           <control type="toggle" />
         </setting>
+        <setting id="use_file_mtime_fallback" type="boolean" label="33129" help="33130">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
         <setting id="store_gps" type="boolean" label="32033" help="32133">
           <level>1</level>
           <default>false</default>

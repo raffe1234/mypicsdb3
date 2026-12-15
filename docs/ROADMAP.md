@@ -20,7 +20,10 @@ The current priority is Advanced Metadata Support, based on actual requests
 M0 is a documentation and test-distribution preparation stage; no feature,
 version or schema change. See [test distribution](BETA_TESTING.md) and
 [proposed capture-date design](adr/0006-configurable-capture-date-fallback.md).
-The first isolated workflow run must be verified before sending a test build.
+The owner reported both M0 workflows green and supplied the CI artifact. Its
+manifest and source snapshot were checked for M1 preparation. Confirm that no
+publication from the test SHA reached the stable channel. M1 candidate 0.8.42
+is prepared for isolated CI; external runtime acceptance remains pending.
 
 ## Metadata scope and acceptance
 

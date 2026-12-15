@@ -479,3 +479,22 @@ def test_refresh_reuses_existing_coordinate_cache_without_online_lookup(monkeypa
     stored = load_location_enrichment(catalog, "smb://server/photos/one.jpg")
     assert stored is not None
     assert stored.city == "Benidorm"
+
+
+def test_refresh_checkpoint_invalidated_by_capture_policy(monkeypatch, tmp_path):
+    catalog = FakeCatalog()
+    monkeypatch.setattr(metadata_refresh, "extract_metadata", lambda *a, **k: MetadataResult())
+    cfg = settings(tmp_path)
+    calls = []
+    first = MetadataRefresher(catalog, FakeFilesystem(), cfg).refresh_all(
+        cancelled=lambda: len(calls) >= 1,
+        progress=lambda done, total, filename: calls.append(done),
+    )
+    assert not first.completed
+    assert catalog.refreshed[0][1]["taken_source"] == "File mtime fallback"
+    cfg.use_file_mtime_fallback = False
+    catalog.refreshed.clear()
+    second = MetadataRefresher(catalog, FakeFilesystem(), cfg).refresh_all()
+    assert second.completed and not second.resumed
+    assert [item[0] for item in catalog.refreshed] == [1, 2]
+    assert all(item[1]["taken_at"] is None and item[1]["taken_source"] is None for item in catalog.refreshed)

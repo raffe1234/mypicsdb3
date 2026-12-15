@@ -203,6 +203,8 @@ def metadata_index_signature(settings, overrides: Iterable[MetadataMappingRule] 
             "settings": {
                 "read_xmp": bool(settings.read_xmp),
                 "read_iptc": bool(settings.read_iptc),
+                **({"use_file_mtime_fallback": False}
+                   if not getattr(settings, "use_file_mtime_fallback", True) else {}),
                 "store_gps": bool(settings.store_gps),
                 "metadata_prefix_mb": int(settings.metadata_prefix_mb),
                 "deep_metadata_max_mb": int(settings.deep_metadata_max_mb),

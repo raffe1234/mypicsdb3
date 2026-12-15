@@ -266,9 +266,35 @@ releases yourself and install newer packages manually.
      MyPicsDB 3 rows;
    - **Scanning** — automatic scans, scan timing, playback pauses, picture and
      optional video file types, exclusions and batch size;
-   - **Metadata** — XMP, IPTC, GPS storage and metadata read limits;
+   - **Metadata** — XMP, IPTC, capture-date fallback, GPS storage and metadata read limits;
    - **Database** — local SQLite or a shared MySQL/MariaDB catalogue;
    - **Maintenance** — missing-record retention and debug logging.
+
+### Capture dates and undated photographs
+
+In **Settings > Metadata**, **Use file modification time when capture date is
+unknown** is enabled by default. Disable it for historical or scanned photographs
+if file modification dates are not suitable substitutes for original capture dates.
+Run **Scan now** (or **Refresh all picture metadata**) after changing the setting;
+existing rows keep their last indexed values until successfully refreshed. A single
+picture or folder can also be refreshed from its context menu. A change to this
+policy causes unchanged files to be reconsidered on the next compatible scan.
+Use the same setting on every client that scans or refreshes a shared MariaDB
+catalogue, otherwise clients can replace one another's indexed date policy.
+
+Pictures without any mapped date appear under **Years > No date** and are not
+included in ordinary capture-date ranges or On this day. Videos keep their previous
+date behaviour. **Metadata diagnostics** shows the indexed date and its source
+(metadata, file modification fallback or unknown) alongside raw fresh extraction.
+Discovery time is not a capture date; it is still used for Recently added.
+
+Metadata mapping priorities remain unchanged. EXIF DateTimeDigitized, Image
+DateTime and XMP CreateDate may describe the scanning or editing date. Use
+**Metadata mapping** to ignore or reprioritize unsuitable date tags, then scan or
+refresh again. This setting does not reject dates explicitly mapped by the user.
+Invalid calendar dates are rejected on a fresh extraction; a previously indexed
+value may require explicit refresh even with the default fallback enabled. No
+source photographs are modified.
 
 ### Optional RAW and HEIF image decoders
 

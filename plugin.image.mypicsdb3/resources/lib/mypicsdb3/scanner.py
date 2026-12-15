@@ -7,6 +7,7 @@ import time
 import uuid
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from .capture_date import resolve_capture_date
 from .config import Settings
 from .db.catalog import Catalog
 from .db.locks import METADATA_REFRESH_LOCK_NAME, SCAN_LOCK_NAME
@@ -18,7 +19,7 @@ from .models import MetadataResult, ScanStats, Source
 from .scan_checkpoint import ScanCheckpointStore
 from .scan_progress import ScanCountHistory
 from .source_scan_policy import SourceScanPolicy, source_scan_policy_from_settings
-from .utils import basename_uri, extension_of, join_uri, local_datetime_from_timestamp, normalize_uri, utc_now
+from .utils import basename_uri, extension_of, join_uri, normalize_uri, utc_now
 
 
 class ScanCancelled(Exception):
@@ -490,9 +491,7 @@ class Scanner:
                                     mime_type=mimetypes.guess_type(filename)[0]
                                     or "video/%s" % extension,
                                 )
-                            if not metadata.taken_at:
-                                metadata.taken_at = local_datetime_from_timestamp(file_stat.mtime)
-                                metadata.taken_source = "File mtime fallback"
+                            resolve_capture_date(metadata, file_stat.mtime, self.settings, media_type)
                             location = metadata.location or {}
                             # Explicit online location enrichment is local catalogue
                             # state, not source-file metadata. Preserve it across a

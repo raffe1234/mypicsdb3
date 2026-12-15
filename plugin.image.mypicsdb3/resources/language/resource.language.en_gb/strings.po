@@ -2509,3 +2509,27 @@ msgstr "Could not export MyPicsDB 3 log"
 msgctxt "#33124"
 msgid "Review the text file before sharing; add-on log messages may contain filenames or source information."
 msgstr "Review the text file before sharing; add-on log messages may contain filenames or source information."
+
+msgctxt "#33125"
+msgid "Unknown"
+msgstr "Unknown"
+
+msgctxt "#33126"
+msgid "File modification time (fallback)"
+msgstr "File modification time (fallback)"
+
+msgctxt "#33127"
+msgid "Photographic metadata"
+msgstr "Photographic metadata"
+
+msgctxt "#33128"
+msgid "Capture date source"
+msgstr "Capture date source"
+
+msgctxt "#33129"
+msgid "Use file modification time when capture date is unknown"
+msgstr "Use file modification time when capture date is unknown"
+
+msgctxt "#33130"
+msgid "When disabled, pictures without a mapped capture date appear in No date after the next scan or metadata refresh. Videos are unchanged."
+msgstr "When disabled, pictures without a mapped capture date appear in No date after the next scan or metadata refresh. Videos are unchanged."

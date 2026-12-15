@@ -73,6 +73,7 @@ BOOLEAN_SETTING_IDS = frozenset(
         "exclude_hidden",
         "read_xmp",
         "read_iptc",
+        "use_file_mtime_fallback",
         "store_gps",
         "reverse_geocoding_enabled",
         "mysql_auto_create",

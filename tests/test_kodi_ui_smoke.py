@@ -1653,7 +1653,7 @@ def test_diagnostics_view_is_privacy_safe_and_read_only(monkeypatch) -> None:
     joined = "\n".join(labels)
     assert calls.category == "Diagnostics"
     assert calls.content == "files"
-    assert "MyPicsDB 3 version: 0.8.41" in labels
+    assert "MyPicsDB 3 version: 0.8.42" in labels
     assert "Screensaver version: 0.7.0" in labels
     assert "Repository version: 0.2.26" in labels
     assert "Current skin: skin.estuary.mypicsdb3 21.3.16" in labels
@@ -3251,10 +3251,10 @@ def test_picture_info_uses_picture_info_tag_when_available(
     else:
         _url, item, _is_folder = ui._media_item(row)
         # The database/skin contract keeps its original representation.
-        assert item.properties["MyPicsDB3.TakenAt"] == stored_date
+        assert item.properties["MyPicsDB3.TakenAt"] == (stored_date if date_field == "taken_at" else "")
 
     assert item.picture_tag.resolution == (1920, 1080)
-    assert item.picture_tag.date == expected_date
+    assert item.picture_tag.date == (expected_date if date_field == "taken_at" else None)
     assert item.info["pictures"]["title"] == "image.jpg"
     assert "resolution" not in item.info["pictures"]
 
@@ -3784,7 +3784,7 @@ def test_query_result_can_be_exported_with_writable_destination_and_progress(
     assert captured["export"] == (
         [1], "smb://server/export/", "Summer export", "Search - summer"
     )
-    assert captured["init"][2] == "0.8.41"
+    assert captured["init"][2] == "0.8.42"
     assert FakeDialog.browse_calls[-1][0] == 3
     assert runtime.kodi.notifications[-1] == (
         "Export complete: 1 copied, 0 missing, 0 failed", False
@@ -4144,3 +4144,20 @@ def test_stop_metadata_refresh_requests_soft_cancel(monkeypatch) -> None:
     assert requested == [True]
     assert runtime.kodi.notifications[-1][0] == "Stopping metadata refresh"
     assert "Container.Refresh" in calls.builtins
+
+
+def test_undated_legacy_picture_info_never_uses_discovery_date(monkeypatch):
+    views, calls = load_views(monkeypatch)
+    runtime = FakeRuntime()
+    ui = views.PluginUI(runtime, "plugin://plugin.image.mypicsdb3", 7)
+    row = {**runtime.catalog.picture_by_id(1), "taken_at": None,
+           "taken_source": None, "discovered_at": "2026-07-17 09:00:00"}
+    _, item, _ = ui._media_item(row)
+    assert "date" not in item.info["pictures"]
+    assert item.properties["MyPicsDB3.TakenAt"] == ""
+    ui._finish_native_picture_directory([row], "Test directory: %s %s", 1)
+    assert "date" not in calls.items[0][1].info["pictures"]
+    assert calls.items[0][1].properties["MyPicsDB3.TakenAt"] == ""
+    assert ui._capture_source_label(None, None) == "Unknown"
+    assert ui._capture_source_label("2024-07-03", "File mtime fallback") == "File modification time (fallback)"
+    assert ui._capture_source_label("1952-07-17", "EXIF DateTimeOriginal") == "Photographic metadata: EXIF DateTimeOriginal"

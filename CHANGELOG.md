@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.42 - M1 test candidate (#23)
+
+- Add an optional filesystem modification-time fallback for still-picture capture
+  dates; enabled by default. When disabled, pictures with no mapped capture date
+  have NULL date/source values and appear under Years > No date.
+- Apply the same policy to scanning and metadata refresh. Changing it invalidates
+  metadata index signatures and stale scan/refresh checkpoints. Default-on
+  signatures remain compatible with existing catalogues.
+- Show indexed and fresh capture date/source in Metadata diagnostics. Publish no
+  capture date instead of the discovery timestamp in picture listings and native
+  slideshow directories. Preserve existing video behaviour and date time-of-day.
+- Reject impossible calendar dates in the permissive metadata date fallback; do
+  not overwrite indexed metadata after a completely unreadable metadata read.
+- Schema 9, Query Model 1, repository 0.2.26, screensaver 0.7.1 and release
+  workflows unchanged. Test candidate only; not yet approved for stable release.
+
 ## 0.8.41 - 2026-10-29
 
 - Distribute large random picture selections over several bounded random-key

@@ -1,6 +1,6 @@
 # ADR 0006: Configurable capture-date fallback
 
-- Status: proposed for M1, issue #23; implementation not started
+- Status: implemented in 0.8.42 test candidate; CI and runtime acceptance pending
 - Date: 2026-12-15
 - Baseline: add-on 0.8.41, schema 9 (no migration proposed for M1)
 
@@ -51,7 +51,7 @@ those rules when the original capture date is unknown. Do not silently change th
 existing defaults. More exact XMP tag provenance is a possible later enhancement;
 M1 must at least distinguish metadata-derived, mtime fallback and unknown.
 
-## M1 acceptance matrix (not yet implemented or executed)
+## M1 acceptance matrix (external acceptance pending)
 
 | ID | Fixture / action | Expected |
 |---|---|---|
@@ -76,3 +76,18 @@ images needed. Extend existing `test_scanner`, `test_metadata_refresh`,
 `test_metadata_mapping`, `test_catalog`, `test_query_model`, Kodi UI/InfoTag tests,
 `test_scan_checkpoint`, `test_kodi_typed_settings` and MariaDB integration as
 appropriate. Keep sidecar, people and hierarchy implementation out of M1.
+
+## Candidate implementation notes
+
+The settings signature includes the fallback policy only when disabled, retaining
+legacy default hashes. Both checkpoint paths use this metadata index signature.
+Metadata diagnostics intentionally compares raw fresh extraction (without the
+filesystem fallback) against indexed values; existing indexed values only change
+after a successful scan or refresh. A total read failure raises an error rather
+than clearing existing metadata. The permissive date regex now validates calendar
+dates; explicit refresh may be needed for older invalid rows with unchanged policy.
+The same test flow is wired into SQLite and MariaDB integration. Shared MariaDB
+writers must use matching fallback settings.
+
+Kodi runtime and SMB acceptance remain open (D13); test candidate only. Do not
+merge or publish stable until the owner's CI checks and external feedback.
