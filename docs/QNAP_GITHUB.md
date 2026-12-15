@@ -11,6 +11,9 @@ The examples assume:
 - the GitHub account is `raffe1234`;
 - SSH authentication to GitHub already works on the QNAP.
 
+For isolated feature test builds, use [GitHub test distribution](BETA_TESTING.md).
+Do not push a test candidate to `main` or create a release tag.
+
 ## Normal small update from the NAS
 
 Use this when files have already been edited in the existing checkout:

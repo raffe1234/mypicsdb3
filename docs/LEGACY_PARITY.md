@@ -202,11 +202,14 @@ verifiable maintenance changes:
    current results. Historical handoff notes describe the state at their date;
    they are not evidence that a job is still running or a defect remains open.
 
-**Open map, additional video metadata, XMP sidecars, ZIP/archive export and legacy
-MyPicsDB/MyPicsDB2/Picasa database import are deferred until a user needs them.**
-They have no assigned release target. Existing embedded XMP support, lightweight
-video catalogue entries and COPY-only export remain available. An import or sidecar
-proposal should start with real sample data and clear compatibility rules.
+**External XMP sidecars are now planned in response to issue #21**, after
+configurable capture-date fallback (#23) and before people/hierarchical metadata
+(#22). See the [current roadmap](ROADMAP.md). No release target is assigned yet.
+Open map, additional video metadata, ZIP/archive export and legacy
+MyPicsDB/MyPicsDB2/Picasa database import remain deferred until a user needs them.
+Existing embedded XMP support, lightweight video catalogue entries and COPY-only
+export remain available. An import or sidecar proposal should start with real
+sample data and clear compatibility rules.
 
 Duplicate reporting is an optional future candidate when requested: begin with a
 report of possible duplicates from indexed data, with no deletion or movement of
